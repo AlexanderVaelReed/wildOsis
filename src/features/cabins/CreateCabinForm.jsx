@@ -1,4 +1,3 @@
-import styled from "styled-components";
 import { useForm } from "react-hook-form";
 import Input from "../../ui/Input";
 import Form from "../../ui/Form";
@@ -9,45 +8,12 @@ import { useMutation } from "@tanstack/react-query";
 import { createCabin } from "../../services/apiCabins";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
-const FormRow = styled.div`
-  display: grid;
-  align-items: center;
-  grid-template-columns: 24rem 1fr 1.2fr;
-  gap: 2.4rem;
-  padding: 1.2rem 0;
-  &:first-child {
-    padding-top: 0;
-  }
-  &:first-child {
-    padding-top: 0;
-  }
-  &:last-child {
-    padding-top: 0;
-  }
-  &:not(:last-chid) {
-    border-bottom: 1px solid var(--color-grey-100);
-  }
-  &:has(buttom) {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1.2rem;
-  }
-`;
-
-const Label = styled.label`
-  font-weight: 500;
-`;
-const Error = styled.p`
-  color: var(--color-red-700);
-  font-size: 1.4rem;
-
-`;
+import FormRow from "../../ui/FormRow";
 
 function CreateCabinForm() {
   const queryClient = useQueryClient();
 
-  const { register, handleSubmit, reset , getValues , formState} = useForm();
- 
+  const { register, handleSubmit, reset, getValues, formState } = useForm();
 
   const { errors } = formState;
 
@@ -72,8 +38,7 @@ function CreateCabinForm() {
 
   return (
     <Form onSubmit={handleSubmit(onSubmit, onError)}>
-      <FormRow>
-        <Label htmlFor="name"> Cabin name</Label>
+      <FormRow label="Cabin name" error={errors?.name?.message} disabled={isCreating}>
         <Input
           type="text"
           id="name"
@@ -81,11 +46,9 @@ function CreateCabinForm() {
             required: "Cabin name is required",
           })}
         />
-        {errors?.name?.message && <Error>{errors.name.message}</Error>}
       </FormRow>
 
-      <FormRow>
-        <Label htmlFor="maxCapacity"> maximum capacity</Label>
+      <FormRow label="Maximum capacity" error={errors?.maxCapacity?.message} disabled={isCreating}>
         <Input
           type="number"
           id="maxCapacity"
@@ -96,25 +59,24 @@ function CreateCabinForm() {
             max: { value: 10, message: "Capacity cannot exceed 10" },
           })}
         />
-        {errors?.maxCapacity?.message && <Error>{errors.maxCapacity.message}</Error>}
       </FormRow>
 
-      <FormRow>
-        <Label htmlFor="regularPrice">regularPrice</Label>
+      <FormRow label="Regular price" error={errors?.regularPrice?.message} disabled={isCreating}>
         <Input
           type="number"
           id="regularPrice"
           {...register("regularPrice", {
             required: "Regular price is required",
             valueAsNumber: true,
-            min: { value: 0, message: "Regular price must be a positive number" },
+            min: {
+              value: 0,
+              message: "Regular price must be a positive number",
+            },
           })}
         />
-        {errors?.regularPrice?.message && <Error>{errors.regularPrice.message}</Error>}
       </FormRow>
 
-      <FormRow>
-        <Label htmlFor="discount">Discount</Label>
+      <FormRow label="Discount" error={errors?.discount?.message} disabled={isCreating}>
         <Input
           type="number"
           id="discount"
@@ -123,15 +85,16 @@ function CreateCabinForm() {
             required: "Discount is required",
             valueAsNumber: true,
             validate: (value) =>
-              value <= getValues().regularPrice || "Discount cannot exceed regular price"
-                
-               
+              value <= getValues().regularPrice ||
+              "Discount cannot exceed regular price",
           })}
         />
-        {errors?.discount?.message && <Error>{errors.discount.message}</Error>}
       </FormRow>
-      <FormRow>
-        <Label htmlFor="description">Description for website</Label>
+      <FormRow
+        label="Description for website"
+        error={errors?.description?.message}
+        disabled={isCreating}
+      >
         <Textarea
           id="description"
           {...register("description", {
@@ -140,8 +103,7 @@ function CreateCabinForm() {
         />
       </FormRow>
 
-      <FormRow>
-        <Label htmlFor="image"> Cabin photo</Label>
+      <FormRow label="Cabin photo" error={errors?.image?.message} disabled={isCreating}>
         <FileInput
           id="image"
           accept="image/*"
