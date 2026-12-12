@@ -13,6 +13,10 @@ export async function getCabins() {
 
 
 export async function createCabin(newCabin) {
+
+// https://jmfkunvcsoypdqqxeifi.supabase.co/storage/v1/object/public/cabins-images/cabin-001.jpg
+
+
   const { data, error } = await supabase.from("cabins").insert([newCabin]);
 
   if (error) {

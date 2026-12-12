@@ -16,6 +16,9 @@ function CreateCabinForm() {
   const { register, handleSubmit, reset, getValues, formState } = useForm();
 
   const { errors } = formState;
+  const imageField = register("image", {
+    required: "Cabin photo is required",
+  });
 
   const { mutate, isLoading: isCreating } = useMutation({
     mutationFn: createCabin,
@@ -29,12 +32,14 @@ function CreateCabinForm() {
   });
 
   function onSubmit(data) {
-    const image = data.image?.[0];
-    mutate({ ...data, image });
+   
+    console.log(data);
+    mutate({ ...data, image: data.image.at(0)});
     reset();
   }
-  function onError(error) {
-    console.log(error);
+  function onError(errors) {
+    const values = getValues();
+    console.log({ ...values, image: values.image?.[0], errors });
   }
 
   return (
@@ -104,14 +109,15 @@ function CreateCabinForm() {
         />
       </FormRow>
 
-      <FormRow label="Cabin photo" error={errors?.image?.message} disabled={isCreating}>
+      <FormRow
+        label="Cabin photo"
+        error={errors?.image?.message}
+        disabled={isCreating}
+      >
         <FileInput
           id="image"
           accept="image/*"
-        
-          {...register("image", {
-            required: "Cabin photo is required",
-          })}
+          {...imageField}
         />
       </FormRow>
 
