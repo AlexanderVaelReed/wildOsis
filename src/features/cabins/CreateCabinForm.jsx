@@ -149,7 +149,7 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
       <FormRow
         label="Description for website"
         error={errors?.description?.message}
-        disabled={isWorking}
+        
       >
         <Textarea
           id="description"

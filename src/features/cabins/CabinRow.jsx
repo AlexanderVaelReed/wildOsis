@@ -5,6 +5,7 @@ import { deleteCabin } from "../../services/apiCabins";
 import { toast } from "react-hot-toast";
 import { useState } from "react";
 import CreateCabinForm from "./CreateCabinForm";
+import { useDeleteCabin } from "./useDeletecabin";
 const Img = styled.img`
   display: block;
   width: 6.4rem;
@@ -56,20 +57,8 @@ function CabinRow({ cabin }) {
     discount,
   } = cabin;
 
-  const queryClient = useQueryClient();
-
-  const { mutate, isLoading: isDeleting } = useMutation({
-    mutationFn: deleteCabin,
-    onSuccess: () => {
-      toast.success("Cabin deleted successfully");
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-    },
-    onError: (error) => {
-      console.error(error);
-      toast.error("Cabin could not be deleted");
-    },
-  });
-
+  const { deleteCabin, isDeleting } = useDeleteCabin();
+ 
   return (
     <>
     <TableRow role="row">
@@ -77,9 +66,9 @@ function CabinRow({ cabin }) {
       <Cabin>{name}</Cabin>
       <div>Fits up to {maxCapacity} guests</div>
       <Price>{formatCurrency(regularPrice)}</Price>
-      <Discount>{formatCurrency(discount)}</Discount>
+     {discount ? <Discount>{formatCurrency(discount)}</Discount> : <span style={{ color: "var(--color-grey-400)" }}>No discount</span>}
       <div style={{ display: "flex", gap: "1rem" }}>
-        <button type="button" onClick={() => mutate(cabinId)} disabled={isDeleting}>
+        <button type="button" onClick={() => deleteCabin(cabinId)} disabled={isDeleting}>
           Delete
         </button>
         <button
