@@ -9,13 +9,13 @@ import { createEditCabin } from "../../services/apiCabins";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import FormRow from "../../ui/FormRow";
-
+import { useCreateCabin } from "./useCreatecabin";
+import { useDeleteCabin } from "./useDeletecabin";
+import { useEditCabin } from "./useEditCabin";
 function CreateCabinForm({ cabinToEdit = {}, onClose }) {
   const { id: editId, ...editValues } = cabinToEdit;
 
   const isEditSession = Boolean(editId);
-
-  const queryClient = useQueryClient();
 
   const { register, handleSubmit, reset, getValues, formState } = useForm({
     defaultValues: isEditSession ? editValues : {},
@@ -26,37 +26,19 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
     required: isEditSession ? false : "Cabin photo is required",
   });
 
-  const { mutate: createCabin, isLoading: isCreating } = useMutation({
-    mutationFn: createEditCabin,
-    onSuccess: () => {
-      toast.success("Cabin created successfully");
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      onClose?.();
-    },
-    onError: (error) => {
-      toast.error("Failed to create cabin");
-    },
-  });
+  const { isCreating, createCabin } = useCreateCabin(onClose);
+  const { isEditing, editCabin } = useEditCabin(onClose);
 
-  const { mutate: editCabin, isLoading: isEditing } = useMutation({
-    mutationFn: ({ newCabinData, id }) => createEditCabin(newCabinData, id),
-    onSuccess: () => {
-      toast.success("Cabin updated successfully");
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      onClose?.();
-    },
-    onError: (error) => {
-      toast.error("Failed to create cabin");
-    },
-  });
+  const queryClient = useQueryClient();
+
   const isWorking = isCreating || isEditing;
 
   function onSubmit(data) {
     const imageValue = data.image;
     const image =
       imageValue instanceof FileList
-        ? imageValue[0] ?? editValues.image
-        : imageValue ?? editValues.image;
+        ? (imageValue[0] ?? editValues.image)
+        : (imageValue ?? editValues.image);
     if (!image) {
       toast.error("Cabin photo is required");
       return;
@@ -65,9 +47,29 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
     const cabin = { ...data, image };
     console.log(cabin);
     if (isEditSession) {
-      editCabin({ newCabinData: cabin, id: editId });
+      editCabin(
+        { newCabinData: cabin, id: editId },
+        {
+          onSuccess: () => {
+            reset();
+          },
+          onError: (error) => {
+            toast.error("Failed to edit cabin");
+          },
+        },
+      );
     } else {
-      createCabin(cabin);
+      createCabin(
+        { ...data, image },
+        {
+          onSuccess: () => {
+            reset();
+          },
+          onError: (error) => {
+            toast.error("Failed to create cabin");
+          },
+        },
+      );
     }
     reset();
   }
@@ -149,7 +151,6 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
       <FormRow
         label="Description for website"
         error={errors?.description?.message}
-        
       >
         <Textarea
           id="description"
