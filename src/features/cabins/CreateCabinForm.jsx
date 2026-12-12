@@ -10,29 +10,53 @@ import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import FormRow from "../../ui/FormRow";
 
-function CreateCabinForm() {
+function CreateCabinForm({ cabinToEdit = {}, onClose }) {
+  const { id: editId, ...editValues } = cabinToEdit;
+
+  const isEditSession = Boolean(editId);
+
   const queryClient = useQueryClient();
 
-  const { register, handleSubmit, reset, getValues, formState } = useForm();
+  const { register, handleSubmit, reset, getValues, formState } = useForm({
+    defaultValues: isEditSession ? editValues : {},
+  });
 
   const { errors } = formState;
   const imageField = register("image", {
-    required: "Cabin photo is required",
+    required: isEditSession ? false : "Cabin photo is required",
   });
 
-  const { mutate, isLoading: isCreating } = useMutation({
+  const { mutate: createCabin, isLoading: isCreating } = useMutation({
     mutationFn: createEditCabin,
     onSuccess: () => {
       toast.success("Cabin created successfully");
       queryClient.invalidateQueries({ queryKey: ["cabins"] });
+      onClose?.();
     },
     onError: (error) => {
       toast.error("Failed to create cabin");
     },
   });
 
+  const { mutate: editCabin, isLoading: isEditing } = useMutation({
+    mutationFn: ({ newCabinData, id }) => createEditCabin(newCabinData, id),
+    onSuccess: () => {
+      toast.success("Cabin updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["cabins"] });
+      onClose?.();
+    },
+    onError: (error) => {
+      toast.error("Failed to create cabin");
+    },
+  });
+  const isWorking = isCreating || isEditing;
+  
   function onSubmit(data) {
-    const image = data.image?.[0] ?? data.image;
+    const imageValue = data.image;
+    const image =
+      imageValue instanceof FileList
+        ? imageValue[0] ?? editValues.image
+        : imageValue ?? editValues.image;
     if (!image) {
       toast.error("Cabin photo is required");
       return;
@@ -40,7 +64,11 @@ function CreateCabinForm() {
 
     const cabin = { ...data, image };
     console.log(cabin);
-    mutate(cabin);
+    if (isEditSession) {
+      editCabin({ newCabinData: cabin, id: editId });
+    } else {
+      createCabin(cabin);
+    }
     reset();
   }
   function onError(errors) {
@@ -50,7 +78,11 @@ function CreateCabinForm() {
 
   return (
     <Form onSubmit={handleSubmit(onSubmit, onError)}>
-      <FormRow label="Cabin name" error={errors?.name?.message} disabled={isCreating}>
+      <FormRow
+        label="Cabin name"
+        error={errors?.name?.message}
+        disabled={isWorking}
+      >
         <Input
           type="text"
           id="name"
@@ -60,7 +92,11 @@ function CreateCabinForm() {
         />
       </FormRow>
 
-      <FormRow label="Maximum capacity" error={errors?.maxCapacity?.message} disabled={isCreating}>
+      <FormRow
+        label="Maximum capacity"
+        error={errors?.maxCapacity?.message}
+        disabled={isWorking}
+      >
         <Input
           type="number"
           id="maxCapacity"
@@ -73,7 +109,11 @@ function CreateCabinForm() {
         />
       </FormRow>
 
-      <FormRow label="Regular price" error={errors?.regularPrice?.message} disabled={isCreating}>
+      <FormRow
+        label="Regular price"
+        error={errors?.regularPrice?.message}
+        disabled={isWorking}
+      >
         <Input
           type="number"
           id="regularPrice"
@@ -88,7 +128,11 @@ function CreateCabinForm() {
         />
       </FormRow>
 
-      <FormRow label="Discount" error={errors?.discount?.message} disabled={isCreating}>
+      <FormRow
+        label="Discount"
+        error={errors?.discount?.message}
+        disabled={isWorking}
+      >
         <Input
           type="number"
           id="discount"
@@ -105,7 +149,7 @@ function CreateCabinForm() {
       <FormRow
         label="Description for website"
         error={errors?.description?.message}
-        disabled={isCreating}
+        disabled={isWorking}
       >
         <Textarea
           id="description"
@@ -118,20 +162,27 @@ function CreateCabinForm() {
       <FormRow
         label="Cabin photo"
         error={errors?.image?.message}
-        disabled={isCreating}
+        disabled={isWorking}
       >
         <FileInput
           id="image"
           accept="image/*"
+          required={!isEditSession}
           {...imageField}
         />
       </FormRow>
 
       <FormRow>
-        <Button varition="secondary" type="reset">
+        <Button
+          varition="secondary"
+          type={onClose ? "button" : "reset"}
+          onClick={onClose}
+        >
           Cancel
         </Button>
-        <Button disabled={isCreating}>Add cabin</Button>
+        <Button disabled={isWorking}>
+          {isEditSession ? "Edit cabin" : "Add cabin"}
+        </Button>
       </FormRow>
     </Form>
   );
