@@ -29,7 +29,8 @@ function CreateCabinForm() {
   });
 
   function onSubmit(data) {
-    mutate(data);
+    const image = data.image?.[0];
+    mutate({ ...data, image });
     reset();
   }
   function onError(error) {
@@ -107,6 +108,7 @@ function CreateCabinForm() {
         <FileInput
           id="image"
           accept="image/*"
+        
           {...register("image", {
             required: "Cabin photo is required",
           })}
