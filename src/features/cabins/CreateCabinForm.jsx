@@ -29,7 +29,7 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
   const { isCreating, createCabin } = useCreateCabin(onClose);
   const { isEditing, editCabin } = useEditCabin(onClose);
 
-  const queryClient = useQueryClient();
+
 
   const isWorking = isCreating || isEditing;
 
