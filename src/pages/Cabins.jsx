@@ -15,10 +15,10 @@ function Cabins() {
       <Row>
         <CabinTable />
 
-        <Button onClick={() => setShowForm((show) => !show)}>
+        <Button type="button" onClick={() => setShowForm((show) => !show)}>
           Add new Cabin
         </Button>
-        {showForm && <CreateCabinForm/>}
+        {showForm && <CreateCabinForm onClose={() => setShowForm(false)} />}
       </Row>
     </>
   );

@@ -50,7 +50,7 @@ function CreateCabinForm({ cabinToEdit = {}, onClose }) {
     },
   });
   const isWorking = isCreating || isEditing;
-  
+
   function onSubmit(data) {
     const imageValue = data.image;
     const image =
