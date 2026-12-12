@@ -4,42 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteCabin } from "../../services/apiCabins";
 import { toast } from "react-hot-toast";
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import CreateCabinForm from "./CreateCabinForm";
-
-const EditOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  padding: 2rem;
-  background-color: var(--backdrop-color);
-  backdrop-filter: blur(4px);
-`;
-
-const EditDialog = styled.div`
-  position: relative;
-  width: min(80rem, 100%);
-  max-height: calc(100vh - 4rem);
-  overflow-y: auto;
-  border-radius: var(--border-radius-lg);
-  background-color: var(--color-grey-0);
-  box-shadow: var(--shadow-lg);
-`;
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 1.2rem;
-  right: 1.6rem;
-  z-index: 1;
-  border: none;
-  background: none;
-  color: var(--color-grey-600);
-  cursor: pointer;
-`;
 const Img = styled.img`
   display: block;
   width: 6.4rem;
@@ -117,34 +82,18 @@ function CabinRow({ cabin }) {
         <button type="button" onClick={() => mutate(cabinId)} disabled={isDeleting}>
           Delete
         </button>
-        <button type="button" onClick={() => setShowForm(true)} disabled={isDeleting}>
+        <button
+          type="button"
+          onClick={() => setShowForm((show) => !show)}
+          disabled={isDeleting}
+        >
           Edit
         </button>
       </div>
     </TableRow>
     {showForm &&
-      createPortal(
-        <EditOverlay
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowForm(false);
-          }}
-        >
-          <EditDialog role="dialog" aria-modal="true" aria-label={`Edit ${name}`}>
-            <CloseButton
-              type="button"
-              aria-label="Close edit form"
-              onClick={() => setShowForm(false)}
-            >
-              Close
-            </CloseButton>
-            <CreateCabinForm
-              cabinToEdit={cabin}
-              onClose={() => setShowForm(false)}
-            />
-          </EditDialog>
-        </EditOverlay>,
-        document.body
-      )}
+      <CreateCabinForm cabinToEdit={cabin} onClose={() => setShowForm(false)} />
+    }
     </>
   );
 }
