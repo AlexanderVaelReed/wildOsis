@@ -5,7 +5,7 @@ import Button from "../../ui/Button";
 import FileInput from "../../ui/FileInput";
 import { Textarea } from "../../ui/Textarea";
 import { useMutation } from "@tanstack/react-query";
-import { createCabin } from "../../services/apiCabins";
+import { createEditCabin } from "../../services/apiCabins";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import FormRow from "../../ui/FormRow";
@@ -21,7 +21,7 @@ function CreateCabinForm() {
   });
 
   const { mutate, isLoading: isCreating } = useMutation({
-    mutationFn: createCabin,
+    mutationFn: createEditCabin,
     onSuccess: () => {
       toast.success("Cabin created successfully");
       queryClient.invalidateQueries({ queryKey: ["cabins"] });
@@ -32,9 +32,15 @@ function CreateCabinForm() {
   });
 
   function onSubmit(data) {
-   
-    console.log(data);
-    mutate({ ...data, image: data.image.at(0)});
+    const image = data.image?.[0] ?? data.image;
+    if (!image) {
+      toast.error("Cabin photo is required");
+      return;
+    }
+
+    const cabin = { ...data, image };
+    console.log(cabin);
+    mutate(cabin);
     reset();
   }
   function onError(errors) {
